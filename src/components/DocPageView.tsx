@@ -70,7 +70,7 @@ export function DocPageView({ page }: { page: DocPage }) {
               )}
 
               {section.table && (
-                <div className="overflow-x-auto rounded-lg border border-[#ddd8cc] bg-[#ffffff]">
+                <div className="max-w-full overflow-x-auto rounded-lg border border-[#ddd8cc] bg-[#ffffff]">
                   <table className="w-full text-left border-collapse text-sm">
                     <thead>
                       <tr className="border-b border-[#ddd8cc] bg-[#efece4]/70">

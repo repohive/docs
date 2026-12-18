@@ -116,10 +116,10 @@ export function DocsShell({ children }: { children: React.ReactNode }) {
   );
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#f7f5f0] text-[#141413]">
+    <div className="min-h-screen flex flex-col overflow-x-clip bg-[#f7f5f0] text-[#141413]">
       <header className="sticky top-0 z-40 border-b border-[#ddd8cc] bg-[#f7f5f0]/95 backdrop-blur-sm">
         <div className="max-w-[1380px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <button
               type="button"
               className="lg:hidden p-2 rounded-md border border-[#ddd8cc] text-[#141413]"
@@ -140,11 +140,13 @@ export function DocsShell({ children }: { children: React.ReactNode }) {
           <button
             type="button"
             onClick={() => setSearchOpen(true)}
-            className="flex-1 max-w-md flex items-center justify-between gap-2 px-3 py-1.5 rounded-md border border-[#c6bfb0] bg-[#ffffff] text-sm text-[#52514c] hover:border-[#181816] transition-colors cursor-pointer"
+            aria-label="Search documentation"
+            aria-keyshortcuts="Meta+K Control+K"
+            className="ml-auto sm:ml-0 shrink-0 sm:shrink sm:flex-1 sm:min-w-0 sm:max-w-md inline-flex items-center justify-center sm:justify-between gap-2 p-2 sm:px-3 sm:py-1.5 rounded-md border border-[#c6bfb0] bg-[#ffffff] text-sm text-[#52514c] hover:border-[#181816] transition-colors cursor-pointer"
           >
-            <span className="inline-flex items-center gap-2 truncate">
+            <span className="inline-flex items-center gap-2 min-w-0">
               <Search className="w-4 h-4 shrink-0" />
-              <span className="truncate">Search documentation...</span>
+              <span className="hidden sm:inline truncate">Search documentation...</span>
             </span>
             <kbd className="hidden sm:inline-block font-mono text-[11px] px-1.5 py-0.5 rounded bg-[#efece4] text-[#52514c] border border-[#ddd8cc]">
               ⌘K
@@ -198,7 +200,10 @@ export function DocsShell({ children }: { children: React.ReactNode }) {
           onClick={() => setSearchOpen(false)}
         >
           <div
-            className="w-full max-w-xl rounded-xl border border-[#c6bfb0] bg-[#f7f5f0] shadow-2xl overflow-hidden"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Search documentation"
+            className="w-[calc(100vw-2rem)] max-w-xl rounded-xl border border-[#c6bfb0] bg-[#f7f5f0] shadow-2xl overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center gap-3 px-4 py-3 border-b border-[#ddd8cc] bg-[#ffffff]">
@@ -209,7 +214,7 @@ export function DocsShell({ children }: { children: React.ReactNode }) {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search bots, self-hosting, .agents/policy.json, API..."
-                className="flex-1 bg-transparent text-sm text-[#141413] outline-none"
+                className="flex-1 min-w-0 bg-transparent text-sm text-[#141413] outline-none"
               />
               <button
                 type="button"
@@ -238,8 +243,8 @@ export function DocsShell({ children }: { children: React.ReactNode }) {
                     className="w-full text-left px-4 py-3 hover:bg-[#efece4] transition-colors cursor-pointer"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-sm font-medium text-[#141413]">{hit.title}</span>
-                      <span className="font-mono text-[10px] uppercase text-[#c23e1b]">
+                      <span className="min-w-0 text-sm font-medium text-[#141413] break-words">{hit.title}</span>
+                      <span className="shrink-0 font-mono text-[10px] uppercase text-[#c23e1b]">
                         {hit.group}
                       </span>
                     </div>

@@ -20,13 +20,34 @@ html {
   scroll-behavior: smooth;
   background: var(--paper);
   color: var(--ink);
+  overflow-x: clip;
+  max-width: 100%;
 }
 
 body {
   background: var(--paper);
   color: var(--ink);
   font-family: var(--font-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
-  overflow-x: hidden;
+  overflow-x: clip;
+  max-width: 100%;
+}
+
+main, article, section {
+  min-width: 0;
+  max-width: 100%;
+}
+
+main p, main li, main h1, main h2, main h3 {
+  overflow-wrap: anywhere;
+}
+
+pre {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+table {
+  max-width: 100%;
 }
 
 .font-display {

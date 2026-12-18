@@ -23,7 +23,7 @@ export function CodeBlock({
   }
 
   return (
-    <div className="rounded-lg border border-[#2f2e2a] bg-[#181816] text-[#f7f5f0] overflow-hidden">
+    <div className="min-w-0 max-w-full rounded-lg border border-[#2f2e2a] bg-[#181816] text-[#f7f5f0] overflow-hidden">
       <div className="flex items-center justify-between px-3.5 py-2 border-b border-[#2c2b27] bg-[#1f1f1c]">
         <span className="font-mono text-[11px] text-[#a39e93]">{label || "code"}</span>
         <button
