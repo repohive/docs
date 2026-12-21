@@ -22,7 +22,15 @@ export interface DocSection {
 export interface DocPage {
   slug: string; // "" for "/"
   href: string;
-  group: "Getting Started" | "Core Concepts" | "Operations" | "Reference";
+  group:
+    | "Getting Started"
+    | "RepoHive Cloud"
+    | "Self-Hosting"
+    | "Bot Reference"
+    | "Configuration"
+    | "Operations"
+    | "Architecture & Security"
+    | "Reference";
   title: string;
   shortTitle: string;
   description: string;
@@ -34,17 +42,17 @@ export const DOC_PAGES: DocPage[] = [
     slug: "",
     href: "/",
     group: "Getting Started",
-    title: "Introduction & Quickstart",
+    title: "Introduction",
     shortTitle: "Introduction",
     description:
-      "What RepoHive is, how the 7-bot autonomous Hive keeps repositories green, and how to boot your own instance in 5 minutes.",
+      "What RepoHive is, how its maintenance bots work, and how to choose between RepoHive Cloud and Self-Hosted.",
     sections: [
       {
         id: "what-is-repohive",
         heading: "What is RepoHive?",
         paragraphs: [
-          "RepoHive is a self-hosted and cloud multi-bot engineering maintenance platform. Instead of a single monolithic agent with broad repository credentials, RepoHive dispatches a coordinated hive of 7 specialized bots—triage, fix, review, rebase, bump_deps, plan, and build—each running inside an ephemeral, zero-credential sandbox.",
-          "Every bot outputs a typed report and git patch. Only the trusted control plane outside the sandbox scans diffs for secret leaks, enforces path allowlists pinned to base_sha, and writes to GitHub through a deterministic Trusted Write Gate.",
+          "RepoHive puts a team of maintenance bots on your GitHub repositories. Seven specialized bots (triage, fix, review, rebase, bump_deps, plan, and build) triage issues, patch bugs, review pull requests, rebase stale branches, and upgrade dependencies, each inside an ephemeral, zero-credential sandbox.",
+          "Every bot outputs a typed report and git patch. Only the trusted control plane outside the sandbox scans diffs for secret leaks, enforces path allowlists pinned to the base commit, and writes to GitHub through a deterministic Trusted Write Gate. Results arrive as GitHub comments, reviews, or pull requests that you approve.",
         ],
         callout: {
           tone: "info",
@@ -53,33 +61,482 @@ export const DOC_PAGES: DocPage[] = [
         },
       },
       {
-        id: "five-minute-quickstart",
-        heading: "5-Minute Local Quickstart",
+        id: "two-ways-to-run",
+        heading: "Two ways to run RepoHive",
         paragraphs: [
-          "Clone repohive/core, copy the example environment file, and boot PostgreSQL, Temporal, the FastAPI control plane, and the Temporal worker with Docker Compose.",
+          "RepoHive is open-core and runs the same bots and guardrails in two ways:",
         ],
-        code: {
-          label: "Terminal",
-          language: "bash",
-          code: `git clone https://github.com/repohive/core.git
-cd core
-cp .env.example .env
-docker compose up --build
-
-# Verify API health
-curl -fsS http://localhost:8000/api/v1/health`,
-        },
+        bullets: [
+          "RepoHive Cloud: hosted by RepoHive. Sign in at platform.repohive.stashdev.com, install the RepoHive GitHub App, and add your own LLM key. Nothing to deploy.",
+          "RepoHive Self-Hosted: the MIT-licensed stack, including the console, running on your own Linux server with Docker Compose. Your code and keys stay on your infrastructure.",
+        ],
       },
       {
         id: "next-steps",
-        heading: "Connect Your First Repository",
+        heading: "Next step",
         paragraphs: [
-          "Once the API and platform console are running, open /dashboard/setup to register a pre-configured GitHub App in one click via GitHub App Manifests, select a repository, preview the generated .agents/policy.json, and launch your first dry-run or live PR.",
+          "Open Choose Cloud or Self-Hosted to pick your path, then follow the Cloud quickstart or the Self-Hosting guide.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "choose",
+    href: "/choose",
+    group: "Getting Started",
+    title: "Choose Cloud or Self-Hosted",
+    shortTitle: "Choose Your Path",
+    description:
+      "Compare RepoHive Cloud and RepoHive Self-Hosted, and pick the setup path that fits you.",
+    sections: [
+      {
+        id: "comparison",
+        heading: "Cloud vs. Self-Hosted",
+        paragraphs: [
+          "Both options run the same bots, sandboxes, policy engine, and console. The difference is who operates the servers.",
+        ],
+        table: {
+          headers: ["", "RepoHive Cloud", "Self-Hosted"],
+          rows: [
+            ["Best for", "Developers and teams who want bots without running servers", "Teams that want code and keys on their own infrastructure"],
+            ["Setup", "Sign up, install the hosted GitHub App, add your LLM key", "Linux server, Docker Compose, HTTPS, and your own GitHub App"],
+            ["Console", "platform.repohive.stashdev.com", "Your own domain"],
+            ["GitHub App", "The hosted RepoHive App", "Your own GitHub App, created from your console"],
+            ["LLM", "Bring your own OpenAI, Anthropic, or OpenRouter key", "Bring your own OpenAI, Anthropic, or OpenRouter key"],
+            ["Bots", "Depends on plan", "All 7 bots"],
+            ["Price", "Free, Pro $29/mo, Team $99/mo, Enterprise custom", "Free, MIT license"],
+          ],
+        },
+      },
+      {
+        id: "cloud-path",
+        heading: "Start on RepoHive Cloud",
+        paragraphs: [
+          "Follow the RepoHive Cloud guide: sign up, install the GitHub App, add your LLM key, connect repositories, and merge the setup pull request.",
+        ],
+      },
+      {
+        id: "self-hosted-path",
+        heading: "Self-host RepoHive",
+        paragraphs: [
+          "Follow the Self-Hosting guide: prepare a Linux host, start the Docker Compose stack behind HTTPS, then register your GitHub App from your own console.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "cloud",
+    href: "/cloud",
+    group: "RepoHive Cloud",
+    title: "RepoHive Cloud Quickstart",
+    shortTitle: "Cloud Quickstart",
+    description:
+      "Get RepoHive Cloud running on your repositories: sign up, install the GitHub App, add your LLM key, and trigger your first bot run.",
+    sections: [
+      {
+        id: "sign-up",
+        heading: "1. Create your workspace",
+        paragraphs: [
+          "Open https://platform.repohive.stashdev.com/signup and continue with GitHub or create an account with email. You land in the Guided Setup Wizard.",
+        ],
+      },
+      {
+        id: "github-app",
+        heading: "2. Install the GitHub App",
+        paragraphs: [
+          "In step 1 of the wizard, install the RepoHive GitHub App on your account or organization and choose the repositories RepoHive may access. See GitHub App Setup for the permissions it requests.",
+        ],
+      },
+      {
+        id: "llm-key",
+        heading: "3. Add your LLM key",
+        paragraphs: [
+          "In step 2, choose Bring Your Own Key and paste an OpenAI, Anthropic, or OpenRouter API key, then pick a default model. Keys are encrypted at rest. RepoHive Cloud uses your own key on every plan.",
+        ],
+      },
+      {
+        id: "repos",
+        heading: "4. Connect repositories and open the setup pull request",
+        paragraphs: [
+          "In step 3, select repositories, enable the bots you want, and choose a stack preset. Step 4 previews the generated .agents/environment.json and .agents/policy.json and opens a setup pull request. Review and merge it.",
+        ],
+      },
+      {
+        id: "first-run",
+        heading: "5. Trigger your first run",
+        paragraphs: [
+          "Open an issue to see triage, or comment a slash command on an issue or pull request:",
+        ],
+        code: {
+          label: "Slash commands",
+          language: "text",
+          code: `/repohive triage
+/repohive fix
+/repohive review
+/repohive rebase
+/repohive bump-deps`,
+        },
+        bullets: [
+          "Only users with write, maintain, or admin permission on the repository can trigger bots.",
+          "Follow progress and logs under Runs in the console.",
+          "Cloud Free includes the triage, fix, and review bots on public repositories. See Plans and Entitlements.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "self-hosting",
+    href: "/self-hosting",
+    group: "Self-Hosting",
+    title: "Self-Hosting Guide",
+    shortTitle: "Self-Hosting",
+    description:
+      "Run RepoHive on your own Linux server with Docker Compose, put it behind HTTPS, and connect your own GitHub App.",
+    sections: [
+      {
+        id: "requirements",
+        heading: "Requirements",
+        paragraphs: [
+          "You need a Linux server (amd64 or arm64) with Docker Engine and the Docker Compose plugin, Git, and a domain name pointed at the server. The worker starts bot sandboxes through the host Docker socket, so Docker must be available on the host.",
+        ],
+      },
+      {
+        id: "host-layout",
+        heading: "1. Clone the repositories",
+        paragraphs: [
+          "The production Compose file in repohive/core builds the console, and optionally the marketing site and docs, from sibling checkouts. Clone the repositories side by side under /opt/repohive. The console (repohive/platform) is required; site and docs are optional.",
+        ],
+        code: {
+          label: "Server directory setup",
+          language: "bash",
+          code: `sudo mkdir -p /opt/repohive && sudo chown "$USER" /opt/repohive && cd /opt/repohive
+git clone https://github.com/repohive/core.git
+git clone https://github.com/repohive/platform.git
+# Optional: git clone https://github.com/repohive/site.git
+# Optional: git clone https://github.com/repohive/docs.git
+
+cp core/.env.example core/.env`,
+        },
+      },
+      {
+        id: "configure-env",
+        heading: "2. Configure core/.env",
+        paragraphs: [
+          "Set a strong POSTGRES_PASSWORD and REPOHIVE_SECRET_KEY, and keep SELF_HOSTED=true. Set DEV_AUTH=false for a production server. GitHub App credentials and LLM keys are not stored in .env: you enter them in the console setup wizard, and they are stored encrypted in Postgres.",
+          "Point the console and API URLs at your own domain, and allow it in CORS_ORIGINS. For example, if your console is https://hive.example.com:",
+        ],
+        code: {
+          label: "core/.env (excerpt)",
+          language: "bash",
+          code: `REPOHIVE_ENV=production
+SELF_HOSTED=true
+DEV_AUTH=false
+POSTGRES_PASSWORD=<strong-password>
+REPOHIVE_SECRET_KEY=<random-secret>
+
+DASHBOARD_URL=https://hive.example.com
+API_PUBLIC_URL=https://hive.example.com/api
+CORS_ORIGINS=["https://hive.example.com"]`,
+        },
+      },
+      {
+        id: "start-stack",
+        heading: "3. Start the stack",
+        paragraphs: [
+          "Copy the production Compose file next to the repositories and start the services. If you did not clone site or docs, remove those services from your copy of the Compose file. The API listens on 127.0.0.1:8000 and the console on 127.0.0.1:3101, ready for a reverse proxy.",
+        ],
+        code: {
+          label: "Start RepoHive",
+          language: "bash",
+          code: `cp core/docker-compose.prod.yml /opt/repohive/docker-compose.prod.yml
+docker compose -f docker-compose.prod.yml up -d --build
+
+# Verify API health
+curl -fsS http://127.0.0.1:8000/api/v1/health`,
+        },
+      },
+      {
+        id: "https",
+        heading: "4. Put the console behind HTTPS",
+        paragraphs: [
+          "GitHub must reach your webhook endpoint over public HTTPS. With Caddy, route your console domain to the console container, which proxies /api/* to the API:",
+        ],
+        code: {
+          label: "/etc/caddy/Caddyfile",
+          language: "caddyfile",
+          code: `hive.example.com {
+    reverse_proxy 127.0.0.1:3101
+}`,
+        },
+      },
+      {
+        id: "github-app",
+        heading: "5. Create your GitHub App and add your LLM key",
+        paragraphs: [
+          "Open your console at https://hive.example.com, create the first workspace, and use the Guided Setup Wizard. Step 1 registers a pre-configured GitHub App through GitHub's App Manifest flow, or lets you enter an existing App ID, private key, and webhook secret. Step 2 stores your OpenAI, Anthropic, or OpenRouter key. Then connect repositories and merge the setup pull request. See GitHub App Setup for details.",
+        ],
+      },
+      {
+        id: "first-run",
+        heading: "6. Trigger your first run",
+        paragraphs: [
+          "Open an issue for triage, or comment /repohive fix, /repohive review, /repohive rebase, or /repohive bump-deps on an issue or pull request.",
+        ],
+      },
+      {
+        id: "scaling-workers",
+        heading: "Scaling Temporal Workers Independently",
+        paragraphs: [
+          "Because the worker polls Temporal independently of the API, you can scale worker replicas up or down at any time without restarting the API or dropping webhooks:",
+        ],
+        code: {
+          label: "Scale workers",
+          language: "bash",
+          code: `docker compose -f /opt/repohive/docker-compose.prod.yml up -d --scale worker=3`,
+        },
+      },
+    ],
+  },
+  {
+    slug: "github-app",
+    href: "/github-app",
+    group: "Self-Hosting",
+    title: "1-Click GitHub App Setup & Webhooks",
+    shortTitle: "GitHub App Setup",
+    description:
+      "Register your RepoHive GitHub App in one click via App Manifests, configure webhook endpoints, and manage repository permissions.",
+    sections: [
+      {
+        id: "manifest-flow",
+        heading: "1-Click GitHub App Manifest Flow",
+        paragraphs: [
+          "On RepoHive Cloud you install the hosted RepoHive GitHub App from the setup wizard. On a self-hosted instance, you never have to hand-copy PEM files or webhook secrets into .env. Open your own console (for example https://hive.example.com/dashboard/setup) and click Register GitHub App. RepoHive submits a pre-configured App Manifest to GitHub, exchanges the temporary code on callback, and stores the encrypted App ID, PEM key, and webhook secret directly in PostgreSQL.",
+        ],
+        code: {
+          label: "Webhook endpoint URL",
+          language: "text",
+          code: `RepoHive Cloud:  POST https://platform.repohive.stashdev.com/api/v1/webhooks/github
+Self-Hosted:    POST https://<your-console-domain>/api/v1/webhooks/github`,
+        },
+      },
+      {
+        id: "permissions",
+        heading: "Minimum Repository Permissions",
+        paragraphs: [
+          "RepoHive requests the smallest GitHub permission set required for the 7 bots to operate:",
+        ],
+        table: {
+          headers: ["Permission", "Access", "Used By"],
+          rows: [
+            ["Contents", "Read & Write", "Opening bot branches and pushing verified patches via Write Gate"],
+            ["Pull requests", "Read & Write", "Creating fix/deps/build PRs, posting review comments, rebasing"],
+            ["Issues", "Read & Write", "Triaging new issues, applying labels, posting plan proposals"],
+            ["Checks & Commit statuses", "Read", "Inspecting failing CI runs and verifying green builds"],
+            ["Metadata", "Read", "Listing connected repositories in the Platform Console"],
+          ],
+        },
+      },
+      {
+        id: "webhook-verification",
+        heading: "Webhook HMAC Verification",
+        paragraphs: [
+          "Every incoming delivery on /api/v1/webhooks/github is verified with constant-time HMAC-SHA256 using X-Hub-Signature-256 and deduplicated by X-GitHub-Delivery ID before enqueuing a Temporal workflow.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "agents",
+    href: "/agents",
+    group: "Bot Reference",
+    title: "The 7-Bot Hive & Trusted Write Gate",
+    shortTitle: "The 7-Bot Hive",
+    description:
+      "Meet the 7 specialized RepoHive bots—triage, fix, review, rebase, bump_deps, plan, and build—and learn how every write is verified.",
+    sections: [
+      {
+        id: "bot-catalog",
+        heading: "Specialized Autonomous Bots",
+        paragraphs: [
+          "Each bot has a narrow responsibility, a default skill prompt (overridable via .agents/skills/<bot>.md), and explicit tool and diff budgets.",
+        ],
+        table: {
+          headers: ["Bot", "Trigger", "Output"],
+          rows: [
+            ["triage", "New issue, or /repohive triage", "Reproduces issue, classifies severity/labels, links suspect files, optionally dispatches fix"],
+            ["fix", "/repohive fix on an issue", "Writes minimal patch, runs repo verification suite, proposes scoped PR"],
+            ["review", "Opened or updated PR, or /repohive review", "Audits diff against architecture rules, secret patterns, and edge cases"],
+            ["rebase", "/repohive rebase on a PR", "Rebases branch cleanly onto main and re-verifies CI checks"],
+            ["bump_deps", "/repohive bump-deps", "Upgrades outdated/vulnerable dependencies and verifies lockfile + tests"],
+            ["plan", "/repohive plan on an issue", "Produces structured multi-step implementation plan for human approval"],
+            ["build", "/repohive build", "Implements approved plan steps inside sandbox and opens a verified PR"],
+          ],
+        },
+      },
+      {
+        id: "trusted-write-gate",
+        heading: "How the Trusted Write Gate Works",
+        paragraphs: [
+          "When a bot finishes inside its sandbox, it returns a structured AgentReport and unified diff to the Temporal worker. Before anything touches GitHub, the control plane executes four deterministic checks:",
         ],
         bullets: [
-          "Start in dry-run mode to inspect proposed diffs with zero GitHub writes.",
-          "Enable individual bots per repository (e.g., triage + review first, then fix and bump_deps).",
-          "Use the global kill switch or 1-click rollback anytime from the Platform Console.",
+          "Base-SHA Policy Pinning: loads .agents/policy.json from the trusted base commit, never from the PR branch.",
+          "Path Allowlist & Denylist: rejects patches touching protected paths such as .agents/** or .github/workflows/** unless explicitly permitted.",
+          "Secret & Diff Budget Scan: blocks high-entropy credentials, private key headers, and diffs exceeding maxFilesChanged or maxDiffLines.",
+          "Approval Gate Check: routes sensitive operations to /dashboard/approvals when requireWriteApproval is enabled.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "policies",
+    href: "/policies",
+    group: "Configuration",
+    title: ".agents/ Policy & Environment Configuration",
+    shortTitle: ".agents/ Policies",
+    description:
+      "Configure per-repository bot permissions, path allowlists, verification commands, and approval gates in .agents/policy.json, plus the sandbox settings in .agents/environment.json.",
+    sections: [
+      {
+        id: "policy-json",
+        heading: "Anatomy of .agents/policy.json",
+        paragraphs: [
+          "Commit .agents/policy.json and .agents/environment.json to your default branch (or generate them via the Guided Setup Wizard). RepoHive validates both files strictly against Pydantic v2 schemas at the base commit, and rejects unknown fields. Keys use camelCase, for example maxFilesChanged and requireWriteApproval.",
+        ],
+        code: {
+          label: ".agents/policy.json",
+          language: "json",
+          code: `{
+  "version": 1,
+  "verify": {
+    "setup": "npm ci",
+    "commands": ["npm test"],
+    "timeoutSec": 600
+  },
+  "triggers": {
+    "commands": {
+      "/repohive triage": "triage",
+      "/repohive fix": "fix",
+      "/repohive review": "review",
+      "/repohive rebase": "rebase",
+      "/repohive bump-deps": "bump_deps",
+      "/repohive plan": "plan",
+      "/repohive build": "build"
+    },
+    "labels": {
+      "agent:triage": "triage",
+      "agent:fix": "fix"
+    },
+    "authorAssociations": ["OWNER", "MEMBER", "COLLABORATOR"]
+  },
+  "agents": {
+    "triage": { "enabled": true, "allow": ["**"] },
+    "fix": {
+      "enabled": true,
+      "allow": ["src/**", "tests/**"],
+      "deny": [".github/**", ".agents/**"]
+    },
+    "review": { "enabled": true, "allow": ["**"] },
+    "rebase": { "enabled": true, "allow": ["**"], "deny": [".github/**", ".agents/**"] },
+    "bump_deps": {
+      "enabled": true,
+      "allow": ["package.json", "package-lock.json"],
+      "requireWriteApproval": true
+    },
+    "plan": { "enabled": true, "allow": ["**"] },
+    "build": {
+      "enabled": true,
+      "allow": ["src/**", "tests/**"],
+      "requireWriteApproval": true
+    }
+  },
+  "maxFilesChanged": 15,
+  "maxDiffLines": 1000,
+  "mentionPolicy": "neutralize"
+}`,
+        },
+      },
+      {
+        id: "policy-fields",
+        heading: "Policy Fields",
+        paragraphs: [
+          "The main fields in .agents/policy.json:",
+        ],
+        table: {
+          headers: ["Field", "Purpose"],
+          rows: [
+            ["verify.commands", "Commands run inside the sandbox to verify a change before any write"],
+            ["triggers.commands", "Maps slash commands such as /repohive fix to bots"],
+            ["triggers.labels", "Maps labels to bots"],
+            ["triggers.allowedActors", "Optional list of GitHub logins allowed to trigger bots"],
+            ["agents.<bot>.enabled", "Turns a bot on or off for the repository"],
+            ["agents.<bot>.allow / deny", "Path globs the bot may or may not change"],
+            ["agents.<bot>.requireWriteApproval", "Holds the bot's write for human approval in the console"],
+            ["agents.<bot>.autoMerge", "Optional auto-merge rules for specific authors, paths, and checks"],
+            ["maxFilesChanged / maxDiffLines", "Diff size limits enforced by the write gate"],
+          ],
+        },
+      },
+      {
+        id: "environment-json",
+        heading: ".agents/environment.json",
+        paragraphs: [
+          "The environment file describes the sandbox: the base image, setup commands, environment variables and network hosts the sandbox may use, and a timeout.",
+        ],
+        code: {
+          label: ".agents/environment.json",
+          language: "json",
+          code: `{
+  "baseImage": "node:22-slim",
+  "setupCommands": ["npm ci"],
+  "envAllowlist": ["CI"],
+  "networkAllowlist": ["registry.npmjs.org"],
+  "timeoutSeconds": 900
+}`,
+        },
+      },
+      {
+        id: "preview-setup",
+        heading: "Preview Before Opening the Setup Pull Request",
+        paragraphs: [
+          "The Guided Setup Wizard previews the generated .agents/ files before it opens the setup pull request, so you can review every rule before merging it into your default branch.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "controls-and-rollbacks",
+    href: "/controls-and-rollbacks",
+    group: "Operations",
+    title: "Kill Switch, Approvals & 1-Click Rollbacks",
+    shortTitle: "Controls & Rollbacks",
+    description:
+      "Operate autonomous bots safely with the global kill switch, per-repo pause, human approval queue, and 1-click rollbacks.",
+    sections: [
+      {
+        id: "kill-switch",
+        heading: "Global Kill Switch & Repo Pause",
+        paragraphs: [
+          "Every workspace includes an instant Global Kill Switch in /dashboard/settings and the top console bar. Flipping it prevents the Temporal worker from starting new activities and aborts pending writes at the Trusted Write Gate. Individual repositories can also be paused in /dashboard/repos without affecting other repos.",
+        ],
+        callout: {
+          tone: "warn",
+          title: "Fail-closed Write Gate",
+          body: "Even if a sandbox run is mid-flight when the kill switch is engaged, the Trusted Write Gate re-checks tenant and repo pause state immediately before writing to GitHub.",
+        },
+      },
+      {
+        id: "approval-queue",
+        heading: "Human Approval Queue",
+        paragraphs: [
+          "Any bot configured with requireWriteApproval: true pauses after verification and posts its full diff, test output, and risk summary to /dashboard/approvals. Approving triggers the Write Gate immediately; rejecting archives the patch cleanly.",
+        ],
+      },
+      {
+        id: "rollbacks",
+        heading: "1-Click PR & Commit Rollbacks",
+        paragraphs: [
+          "Open /dashboard/rollbacks to inspect every write RepoHive has made across your repositories. Clicking Rollback either closes an unmerged bot PR and deletes its branch, or creates a clean git revert PR for a merged commit—with full audit trail logging.",
         ],
       },
     ],
@@ -87,7 +544,7 @@ curl -fsS http://localhost:8000/api/v1/health`,
   {
     slug: "architecture",
     href: "/architecture",
-    group: "Core Concepts",
+    group: "Architecture & Security",
     title: "Multi-Repo & Service Architecture",
     shortTitle: "Architecture",
     description:
@@ -144,211 +601,6 @@ services/
     ],
   },
   {
-    slug: "agents",
-    href: "/agents",
-    group: "Core Concepts",
-    title: "The 7-Bot Hive & Trusted Write Gate",
-    shortTitle: "The 7-Bot Hive",
-    description:
-      "Meet the 7 specialized RepoHive bots—triage, fix, review, rebase, bump_deps, plan, and build—and learn how every write is verified.",
-    sections: [
-      {
-        id: "bot-catalog",
-        heading: "Specialized Autonomous Bots",
-        paragraphs: [
-          "Each bot has a narrow responsibility, a default skill prompt (overridable via .agents/skills/<bot>.md), and explicit tool and diff budgets.",
-        ],
-        table: {
-          headers: ["Bot", "Trigger", "Output"],
-          rows: [
-            ["triage", "New or labeled issue", "Reproduces issue, classifies severity/labels, links suspect files, optionally dispatches fix"],
-            ["fix", "Issue or failing CI run", "Writes minimal patch, runs repo verification suite, proposes scoped PR"],
-            ["review", "Opened or synchronized PR", "Audits diff against architecture rules, secret patterns, and edge cases"],
-            ["rebase", "Behind-base PR or merge conflict", "Rebases branch cleanly onto main and re-verifies CI checks"],
-            ["bump_deps", "Scheduled or manual run", "Upgrades outdated/vulnerable dependencies and verifies lockfile + tests"],
-            ["plan", "RFC / feature issue", "Produces structured multi-step implementation plan for human approval"],
-            ["build", "Approved Plan", "Implements approved plan steps inside sandbox and opens a verified PR"],
-          ],
-        },
-      },
-      {
-        id: "trusted-write-gate",
-        heading: "How the Trusted Write Gate Works",
-        paragraphs: [
-          "When a bot finishes inside its sandbox, it returns a structured AgentReport and unified diff to the Temporal worker. Before anything touches GitHub, the control plane executes four deterministic checks:",
-        ],
-        bullets: [
-          "Base-SHA Policy Pinning: loads .agents/policy.json from the trusted base commit, never from the PR branch.",
-          "Path Allowlist & Denylist: rejects patches touching protected paths such as .agents/** or .github/workflows/** unless explicitly permitted.",
-          "Secret & Diff Budget Scan: blocks high-entropy credentials, private key headers, and diffs exceeding max_changed_files or max_changed_lines.",
-          "Approval Gate Check: routes sensitive operations to /dashboard/approvals when require_approval is enabled.",
-        ],
-      },
-    ],
-  },
-  {
-    slug: "github-app",
-    href: "/github-app",
-    group: "Getting Started",
-    title: "1-Click GitHub App Setup & Webhooks",
-    shortTitle: "GitHub App Setup",
-    description:
-      "Register your RepoHive GitHub App in one click via App Manifests, configure webhook endpoints, and manage repository permissions.",
-    sections: [
-      {
-        id: "manifest-flow",
-        heading: "1-Click GitHub App Manifest Flow",
-        paragraphs: [
-          "For self-hosted deployments, you never have to hand-copy PEM files or webhook secrets into .env. Open https://platform.repohive.stashdev.com/dashboard/setup and click Register GitHub App. RepoHive submits a pre-configured App Manifest to GitHub, exchanges the temporary code on callback, and stores the encrypted App ID, PEM key, and webhook secret directly in PostgreSQL.",
-        ],
-        code: {
-          label: "Webhook endpoint URL",
-          language: "text",
-          code: `POST https://platform.repohive.stashdev.com/api/v1/webhooks/github`,
-        },
-      },
-      {
-        id: "permissions",
-        heading: "Minimum Repository Permissions",
-        paragraphs: [
-          "RepoHive requests the smallest GitHub permission set required for the 7 bots to operate:",
-        ],
-        table: {
-          headers: ["Permission", "Access", "Used By"],
-          rows: [
-            ["Contents", "Read & Write", "Opening bot branches and pushing verified patches via Write Gate"],
-            ["Pull requests", "Read & Write", "Creating fix/deps/build PRs, posting review comments, rebasing"],
-            ["Issues", "Read & Write", "Triaging new issues, applying labels, posting plan proposals"],
-            ["Checks & Commit statuses", "Read", "Inspecting failing CI runs and verifying green builds"],
-            ["Metadata", "Read", "Listing connected repositories in the Platform Console"],
-          ],
-        },
-      },
-      {
-        id: "webhook-verification",
-        heading: "Webhook HMAC Verification",
-        paragraphs: [
-          "Every incoming delivery on /api/v1/webhooks/github is verified with constant-time HMAC-SHA256 using X-Hub-Signature-256 and deduplicated by X-GitHub-Delivery ID before enqueuing a Temporal workflow.",
-        ],
-      },
-    ],
-  },
-  {
-    slug: "policies",
-    href: "/policies",
-    group: "Core Concepts",
-    title: ".agents/ Policy Configuration & Dry-Run Mode",
-    shortTitle: ".agents/ Policies",
-    description:
-      "Configure per-repository bot permissions, path allowlists, verification commands, and dry-run guardrails in .agents/policy.json.",
-    sections: [
-      {
-        id: "policy-json",
-        heading: "Anatomy of .agents/policy.json",
-        paragraphs: [
-          "Commit .agents/policy.json and .agents/environment.json to your default branch (or generate them via the Guided Setup Wizard). RepoHive validates both files strictly against Pydantic v2 schemas at base_sha.",
-        ],
-        code: {
-          label: ".agents/policy.json",
-          language: "json",
-          code: `{
-  "version": 1,
-  "dry_run": false,
-  "denied_paths": [".agents/**", ".github/workflows/**", "**/.env*"],
-  "max_changed_files": 15,
-  "max_changed_lines": 600,
-  "verify_commands": [
-    "uv run ruff check .",
-    "uv run pytest -q"
-  ],
-  "agents": {
-    "triage": { "enabled": true, "require_approval": false },
-    "fix": { "enabled": true, "require_approval": false },
-    "review": { "enabled": true, "require_approval": false },
-    "rebase": { "enabled": true, "require_approval": false },
-    "bump_deps": { "enabled": true, "require_approval": true },
-    "plan": { "enabled": true, "require_approval": true },
-    "build": { "enabled": true, "require_approval": true }
-  }
-}`,
-        },
-      },
-      {
-        id: "dry-run-mode",
-        heading: "Safe Rollout with Dry-Run Mode",
-        paragraphs: [
-          "Set dry_run: true when onboarding a high-traffic repository. Bots still execute full sandbox loops, run verification tests, and stream live logs to the Platform Console, but the Trusted Write Gate halts before opening PRs or posting GitHub comments—recording the exact proposed diff for inspection.",
-        ],
-      },
-    ],
-  },
-  {
-    slug: "self-hosting",
-    href: "/self-hosting",
-    group: "Operations",
-    title: "Self-Hosting Guide (Linux VPS & Oracle Cloud)",
-    shortTitle: "Self-Hosting",
-    description:
-      "Deploy all 4 RepoHive services (core, site, platform, docs) on a single arm64 or amd64 Linux host behind Caddy automatic HTTPS.",
-    sections: [
-      {
-        id: "host-layout",
-        heading: "Recommended Host Layout",
-        paragraphs: [
-          "All 4 RepoHive Dockerfiles support linux/arm64 (including Oracle Cloud VM.Standard.A1.Flex Ampere instances) and linux/amd64. Clone the 4 repositories as siblings under /opt/repohive:",
-        ],
-        code: {
-          label: "Server directory setup",
-          language: "bash",
-          code: `sudo mkdir -p /opt/repohive && cd /opt/repohive
-git clone https://github.com/repohive/core.git
-git clone https://github.com/repohive/site.git
-git clone https://github.com/repohive/platform.git
-git clone https://github.com/repohive/docs.git
-
-cp core/.env.example core/.env
-# Edit core/.env with strong POSTGRES_PASSWORD and LLM API keys
-cp core/docker-compose.prod.yml /opt/repohive/docker-compose.prod.yml
-docker compose -f docker-compose.prod.yml up -d --build`,
-        },
-      },
-      {
-        id: "caddy-https",
-        heading: "Caddy Automatic HTTPS Reverse Proxy",
-        paragraphs: [
-          "Point your three DNS A records (repohive.stashdev.com, docs.repohive.stashdev.com, platform.repohive.stashdev.com) to your server or load balancer public IP, then route them through Caddy:",
-        ],
-        code: {
-          label: "/etc/caddy/Caddyfile",
-          language: "caddyfile",
-          code: `repohive.stashdev.com {
-    reverse_proxy 127.0.0.1:3100
-}
-
-platform.repohive.stashdev.com {
-    reverse_proxy 127.0.0.1:3101
-}
-
-docs.repohive.stashdev.com {
-    reverse_proxy 127.0.0.1:3102
-}`,
-        },
-      },
-      {
-        id: "scaling-workers",
-        heading: "Scaling Temporal Workers Independently",
-        paragraphs: [
-          "Because repohive_worker polls Temporal independently of repohive_api, you can scale worker replicas up or down at any time without restarting the API or dropping webhooks:",
-        ],
-        code: {
-          label: "Scale workers",
-          language: "bash",
-          code: `docker compose -f /opt/repohive/docker-compose.prod.yml up -d --scale worker=3`,
-        },
-      },
-    ],
-  },
-  {
     slug: "api-reference",
     href: "/api-reference",
     group: "Reference",
@@ -393,69 +645,48 @@ docs.repohive.stashdev.com {
     ],
   },
   {
-    slug: "controls-and-rollbacks",
-    href: "/controls-and-rollbacks",
-    group: "Operations",
-    title: "Kill Switch, Approvals & 1-Click Rollbacks",
-    shortTitle: "Controls & Rollbacks",
-    description:
-      "Operate autonomous bots safely with the global kill switch, per-repo pause, human approval queue, and 1-click rollbacks.",
-    sections: [
-      {
-        id: "kill-switch",
-        heading: "Global Kill Switch & Repo Pause",
-        paragraphs: [
-          "Every workspace includes an instant Global Kill Switch in /dashboard/settings and the top console bar. Flipping it prevents the Temporal worker from starting new activities and aborts pending writes at the Trusted Write Gate. Individual repositories can also be paused in /dashboard/repos without affecting other repos.",
-        ],
-        callout: {
-          tone: "warn",
-          title: "Fail-closed Write Gate",
-          body: "Even if a sandbox run is mid-flight when the kill switch is engaged, the Trusted Write Gate re-checks tenant and repo pause state immediately before writing to GitHub.",
-        },
-      },
-      {
-        id: "approval-queue",
-        heading: "Human Approval Queue",
-        paragraphs: [
-          "Any bot configured with require_approval: true pauses after verification and posts its full diff, test output, and risk summary to /dashboard/approvals. Approving triggers the Write Gate immediately; rejecting archives the patch cleanly.",
-        ],
-      },
-      {
-        id: "rollbacks",
-        heading: "1-Click PR & Commit Rollbacks",
-        paragraphs: [
-          "Open /dashboard/rollbacks to inspect every write RepoHive has made across your repositories. Clicking Rollback either closes an unmerged bot PR and deletes its branch, or creates a clean git revert PR for a merged commit—with full audit trail logging.",
-        ],
-      },
-    ],
-  },
-  {
     slug: "billing-and-entitlements",
     href: "/billing-and-entitlements",
     group: "Reference",
-    title: "Plans, 20 Feature Gates & Entitlement Overrides",
-    shortTitle: "Billing & Entitlements",
+    title: "Plans & Entitlements",
+    shortTitle: "Plans & Entitlements",
     description:
-      "How RepoHive's typed entitlement engine governs plans, self-hosted bypass mode, beta flags, and tenant overrides.",
+      "RepoHive plans for Self-Hosted and Cloud, which bots each Cloud plan includes, and how feature gates are resolved.",
     sections: [
       {
-        id: "self-hosted-bypass",
-        heading: "Self-Hosted Mode vs. Managed Cloud",
+        id: "plans",
+        heading: "Plans",
         paragraphs: [
-          "When SELF_HOSTED=true is set in repohive/core, Stripe billing checks are bypassed cleanly and all self-hosted capabilities are unlocked. In managed cloud mode (SELF_HOSTED=false), Stripe webhooks synchronize subscription tiers directly into the tenant entitlement ledger.",
+          "Self-Hosted is free under the MIT license. RepoHive Cloud has four plans. Every plan uses your own LLM key (BYOK).",
+        ],
+        table: {
+          headers: ["Plan", "Price", "Repositories", "Bots"],
+          rows: [
+            ["Self-Hosted", "Free (MIT)", "Unlimited", "All 7 bots"],
+            ["Cloud Free", "$0", "Up to 2 public repositories", "triage, fix, review"],
+            ["Cloud Pro", "$29 / month", "Up to 10 repositories, including private", "Adds rebase, bump_deps"],
+            ["Cloud Team", "$99 / month", "Unlimited", "All 7 bots, adds plan, build"],
+            ["Cloud Enterprise", "Custom", "Unlimited", "All 7 bots"],
+          ],
+        },
+      },
+      {
+        id: "self-hosted-bypass",
+        heading: "Self-Hosted Mode vs. RepoHive Cloud",
+        paragraphs: [
+          "When SELF_HOSTED=true is set in repohive/core, Stripe billing is disabled and Cloud plan limits are not applied when runs start. In RepoHive Cloud (SELF_HOSTED=false), Stripe webhooks synchronize subscription tiers into the tenant entitlement ledger.",
         ],
       },
       {
         id: "feature-gates",
         heading: "20 Typed Feature Gates",
         paragraphs: [
-          "Both backend routes (repohive_billing) and the Platform Console (<FeatureGate />) evaluate the same 20 typed feature gates, supporting plan defaults, beta feature flags, and per-tenant overrides:",
+          "Both the backend (repohive_billing) and the console evaluate the same 20 typed feature gates, supporting plan defaults, beta flags, and per-tenant overrides:",
         ],
         bullets: [
-          "Core bots: agent_triage, agent_fix, agent_review, agent_rebase, agent_bump_deps, agent_plan, agent_build",
-          "Execution & security: custom_sandbox_drivers, byok_llm_keys, dry_run_mode, approval_queue, one_click_rollback",
-          "Observability & scale: sse_live_logs, audit_log_export, webhook_replay, multi_repo_policies, dedicated_workers",
-          "Enterprise controls: sso_saml, custom_egress_allowlist, priority_support",
+          "Bots: agent.triage, agent.review, agent.fix, agent.bump_deps, agent.rebase_merge, agent.plan_build",
+          "Operations: ops.live_logs, ops.webhook_replay, ops.rollback_pr, ops.kill_switch, ops.approval_gates, ops.scheduled_runs, ops.slack_alerts",
+          "Governance: gov.private_repos, gov.byok, gov.audit_log, gov.audit_export, gov.custom_sandbox_driver, gov.rbac_roles, gov.sso_saml",
         ],
       },
     ],

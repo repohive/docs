@@ -23,17 +23,17 @@ export function CodeBlock({
   }
 
   return (
-    <div className="min-w-0 max-w-full rounded-lg border border-[#2f2e2a] bg-[#181816] text-[#f7f5f0] overflow-hidden">
-      <div className="flex items-center justify-between px-3.5 py-2 border-b border-[#2c2b27] bg-[#1f1f1c]">
-        <span className="font-mono text-[11px] text-[#a39e93]">{label || "code"}</span>
+    <div className="min-w-0 max-w-full rounded-lg border border-panel-line bg-panel text-panel-fg overflow-hidden">
+      <div className="flex items-center justify-between px-3.5 py-2 border-b border-panel-line bg-panel-raised">
+        <span className="font-mono text-[11px] text-panel-faint">{label || "code"}</span>
         <button
           type="button"
           onClick={handleCopy}
-          className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[#c9c4b8] hover:text-[#f7f5f0] transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1.5 font-mono text-[11px] text-panel-muted hover:text-panel-fg transition-colors cursor-pointer"
         >
           {copied ? (
             <>
-              <Check className="w-3.5 h-3.5 text-[#5eead4]" />
+              <Check className="w-3.5 h-3.5 text-ok-bright" />
               Copied
             </>
           ) : (
@@ -44,7 +44,7 @@ export function CodeBlock({
           )}
         </button>
       </div>
-      <pre className="p-4 text-xs sm:text-[13px] leading-relaxed overflow-x-auto font-mono text-[#f7f5f0]">
+      <pre className="p-4 text-xs sm:text-[13px] leading-relaxed overflow-x-auto font-mono text-panel-fg">
         <code>{code}</code>
       </pre>
     </div>
