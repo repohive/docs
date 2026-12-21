@@ -151,7 +151,7 @@ export const DOC_PAGES: DocPage[] = [
         id: "llm-key",
         heading: "3. Add your LLM key",
         paragraphs: [
-          "In step 2, choose Bring Your Own Key and paste an OpenAI, Anthropic, or OpenRouter API key, then pick a default model. Keys are encrypted at rest. RepoHive Cloud uses your own key on every plan.",
+          "In step 2, paste your own OpenAI, Anthropic, or OpenRouter API key, then pick a default model. Keys are encrypted at rest. RepoHive Cloud uses your own key on every plan.",
         ],
       },
       {
@@ -657,16 +657,16 @@ services/
         id: "plans",
         heading: "Plans",
         paragraphs: [
-          "Self-Hosted is free under the MIT license. RepoHive Cloud has four plans. Every plan uses your own LLM key (BYOK).",
+          "Self-Hosted is free under the MIT license. RepoHive Cloud has four plans, which differ by concurrency, monthly sandbox minutes, private repository access, and included bots. Every plan uses your own LLM key (BYOK); RepoHive does not supply or bill for LLM usage.",
         ],
         table: {
-          headers: ["Plan", "Price", "Repositories", "Bots"],
+          headers: ["Plan", "Price", "Repositories", "Concurrency", "Sandbox minutes / month", "Bots"],
           rows: [
-            ["Self-Hosted", "Free (MIT)", "Unlimited", "All 7 bots"],
-            ["Cloud Free", "$0", "Up to 2 public repositories", "triage, fix, review"],
-            ["Cloud Pro", "$29 / month", "Up to 10 repositories, including private", "Adds rebase, bump_deps"],
-            ["Cloud Team", "$99 / month", "Unlimited", "All 7 bots, adds plan, build"],
-            ["Cloud Enterprise", "Custom", "Unlimited", "All 7 bots"],
+            ["Self-Hosted", "Free (MIT)", "Unlimited", "Your server's capacity", "Unlimited", "All 7 bots"],
+            ["Cloud Free", "$0", "Up to 2 public repositories", "1 concurrent run", "60", "triage, fix, review"],
+            ["Cloud Pro", "$29 / month", "Up to 10 repositories, private and public", "3 concurrent runs", "600", "Adds rebase, bump_deps"],
+            ["Cloud Team", "$99 / month", "Unlimited, private and public", "10 concurrent runs", "3,000", "All 7 bots, adds plan, build"],
+            ["Cloud Enterprise", "Custom", "Unlimited, private and public", "50+ concurrent runs", "20,000+", "All 7 bots"],
           ],
         },
       },
