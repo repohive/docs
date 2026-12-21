@@ -284,6 +284,25 @@ curl -fsS http://127.0.0.1:8000/api/v1/health`,
         ],
       },
       {
+        id: "super-admin",
+        heading: "Super-admin panel",
+        paragraphs: [
+          "Every RepoHive instance includes a built-in super-admin console at /admin (for example https://hive.example.com/admin). It lists all workspaces and users with their plan, repositories, runs, and monthly sandbox minutes, lets an instance admin override a workspace plan or suspend and restore a workspace, manage repositories across workspaces, review support and contact requests, monitor and cancel runs across all workspaces, and review an audit log of every admin action.",
+          "Nobody is a super-admin by default. Grant access by adding GitHub usernames to REPOHIVE_ADMIN_LOGINS or account email addresses to REPOHIVE_ADMIN_EMAILS in core/.env (comma-separated, case-insensitive), then recreate the API container. Signed-in admins see an Admin link in the console sidebar; other users who open /admin see a 403 page.",
+        ],
+        code: {
+          label: "core/.env (super-admin allowlists)",
+          language: "bash",
+          code: `REPOHIVE_ADMIN_LOGINS=octocat,hubot
+REPOHIVE_ADMIN_EMAILS=admin@example.com`,
+        },
+        callout: {
+          tone: "warn",
+          title: "Only allowlist accounts you control",
+          body: "Password signup does not verify email ownership. Only add email addresses of existing accounts whose ownership you have confirmed.",
+        },
+      },
+      {
         id: "scaling-workers",
         heading: "Scaling Temporal Workers Independently",
         paragraphs: [
