@@ -92,6 +92,14 @@ async function verifyImage(url) {
   assert.equal(unaffected.status, 200);
   assert.doesNotMatch(await unaffected.text(), /\bclass="rh-alert rh-alert-info"/u);
 
+  const billing = await request(origin, "/billing-and-entitlements");
+  assert.equal(billing.status, 200);
+  const plans = await billing.text();
+  for (const [name, cap] of [["Cloud Team", "9,999"], ["Cloud Enterprise", "99,999"]]) {
+    const row = [...plans.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gu)].find(m => m[1].includes(name));
+    assert.ok(row?.[1].includes("Up to " + cap + " active repositories"), name + " repository cap");
+  }
+
   const urls = new Set();
   for (const [link] of html.matchAll(/<link\b[^>]*>/giu)) {
     const href = link.match(/\bhref=(["'])(.*?)\1/iu)?.[2];

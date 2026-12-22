@@ -677,6 +677,7 @@ services/
         heading: "Plans",
         paragraphs: [
           "Self-Hosted is free under the MIT license. RepoHive Cloud has four plans, which differ by concurrency, monthly sandbox minutes, private repository access, and included bots. Every plan uses your own LLM key (BYOK); RepoHive does not supply or bill for LLM usage.",
+          "Cloud counts active repositories across all GitHub installations in a workspace. Discovery alone uses no slots. A paused repository still occupies a slot until you deactivate it.",
         ],
         table: {
           headers: ["Plan", "Price", "Repositories", "Concurrency", "Sandbox minutes / month", "Bots"],
@@ -684,8 +685,8 @@ services/
             ["Self-Hosted", "Free (MIT)", "Unlimited", "Your server's capacity", "Unlimited", "All 7 bots"],
             ["Cloud Free", "$0", "Up to 2 public repositories", "1 concurrent run", "60", "triage, fix, review"],
             ["Cloud Pro", "$29 / month", "Up to 10 repositories, private and public", "3 concurrent runs", "600", "Adds rebase, bump_deps"],
-            ["Cloud Team", "$99 / month", "Unlimited, private and public", "10 concurrent runs", "3,000", "All 7 bots, adds plan, build"],
-            ["Cloud Enterprise", "Custom", "Unlimited, private and public", "50+ concurrent runs", "20,000+", "All 7 bots"],
+            ["Cloud Team", "$99 / month", "Up to 9,999 active repositories, private and public", "10 concurrent runs", "3,000", "All 7 bots, adds plan, build"],
+            ["Cloud Enterprise", "Custom", "Up to 99,999 active repositories, private and public", "50+ concurrent runs", "20,000+", "All 7 bots"],
           ],
         },
       },
