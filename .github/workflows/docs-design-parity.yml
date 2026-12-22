@@ -1,0 +1,42 @@
+name: Docs design preview parity
+
+on:
+  pull_request:
+    branches: [s0]
+    paths:
+      - .github/workflows/docs-design-parity.yml
+      - scripts/design-parity/**
+
+permissions:
+  contents: read
+
+jobs:
+  parity:
+    if: ${{ github.event.pull_request.number == 1 && github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      PARITY_EVENT_BASE_REF: ${{ github.event.pull_request.base.ref }}
+      PARITY_EVENT_BASE: ${{ github.event.pull_request.base.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify the pinned product inputs
+        run: bash scripts/design-parity/run-standalone.sh --check-pins
+      - name: Install the locked public browser harness
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/repohive-design-parity-browsers
+        working-directory: scripts/design-parity
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          ./node_modules/.bin/playwright install --with-deps --no-shell chromium
+      - name: Compare the two pinned Docs images in Chromium
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/repohive-design-parity-browsers
+        run: bash scripts/design-parity/run-standalone.sh

@@ -3,7 +3,10 @@ import { ArrowLeft, ArrowRight, Info, AlertTriangle } from "lucide-react";
 import { DOC_PAGES, type DocPage } from "@/lib/docs-data";
 import { CodeBlock } from "./CodeBlock";
 
-export function DocPageView({ page }: { page: DocPage }) {
+export function DocPageView({ page, sharedInfoCalloutSection }: {
+  page: DocPage;
+  sharedInfoCalloutSection?: string;
+}) {
   const idx = DOC_PAGES.findIndex((p) => p.slug === page.slug);
   const prev = idx > 0 ? DOC_PAGES[idx - 1] : null;
   const next = idx < DOC_PAGES.length - 1 ? DOC_PAGES[idx + 1] : null;
@@ -47,10 +50,12 @@ export function DocPageView({ page }: { page: DocPage }) {
               {section.callout && (
                 <div
                   className={
-                    "rounded-lg border p-4 flex items-start gap-3 text-sm " +
-                    (section.callout.tone === "warn"
-                      ? "border-accent/40 bg-accent/5 text-ink"
-                      : "border-ok/35 bg-ok/5 text-ink")
+                    section.id === sharedInfoCalloutSection && section.callout.tone === "info"
+                      ? "rh-alert rh-alert-info"
+                      : "rounded-lg border p-4 flex items-start gap-3 text-sm " +
+                        (section.callout.tone === "warn"
+                          ? "border-accent/40 bg-accent/5 text-ink"
+                          : "border-ok/35 bg-ok/5 text-ink")
                   }
                 >
                   {section.callout.tone === "warn" ? (
