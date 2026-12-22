@@ -37,32 +37,34 @@ pnpm install
 pnpm dev
 ```
 
-## Shared design preview
+## Shared design libraries
 
-The first shared-design preview consumes the local MIT snapshot under
-`src/styles/repohive-design/`. Its receipt pins the baseline and verifies the
-exact bytes of both CSS files. The tokens preserve the fixed legacy colors,
-light/dark colors, panel palette and Tailwind inline aliases. The patterns
-are plain CSS in the `components` layer, with no reset or runtime download.
-Tailwind utilities and unlayered app rules can override them, and the app
-still owns its fonts, focus, reduced motion, layouts and theme preference.
+Docs installs exact public npm versions of `@repohive/tokens`, `@repohive/styles`
+and `@repohive/ui-components`. No private credentials are needed. Keep
+`package.json`, `pnpm-lock.yaml` and `.repohive-release.json` together for
+upgrades and rollbacks. The original MIT files in `src/styles/repohive-design/`
+are archived fixtures for verification. Editing them does not change the UI.
 
-Only the security callout in **What is RepoHive?** on the Introduction page
-uses `rh-alert rh-alert-info`. The other patterns are available for a later
-review, not adopted elsewhere in this preview. Use `rh-button` plus an optional
-`rh-button-primary` or `rh-button-secondary` on a native button or real link;
-loading and disabled behavior remain the application's responsibility.
-Use `rh-field` with an associated label and `rh-input` on text fields, linking
-error text to the input when setting `aria-invalid`. `rh-card` and `rh-badge`
-do not add semantics; static `rh-alert` callouts do not need a live region.
-Use app-local utilities or documented properties such as
-`--rh-card-padding`, `--rh-alert-padding` and `--rh-button-bg` for overrides.
+The global style entry loads the shared stylesheet and Tailwind aliases once.
+The local BrandMark module re-exports the shared component. Docs still owns
+its typography, layout, first paint, preference storage and focus behavior.
 
-Hosted CI verifies the receipt, frozen public install, production build,
-standalone Docker image and locally served CSS, without a private registry.
-Before adopting the patterns elsewhere, compare the existing and new Docs
-builds on the Introduction page and an unaffected guide at 320px, 390px and
-desktop widths. Check light, dark and system themes, first paint, 200% zoom,
-keyboard focus and reduced motion. The smoke test does not claim visual
-parity. Roll back by restoring the prior snapshot and consumer import;
-no mutable browser asset or registry tag controls the deployed CSS.
+Use the [component examples](https://platform.repohive.stashdev.com/reference/uic)
+and [pattern catalog](https://platform.repohive.stashdev.com/reference/pattern)
+with a Platform session. Check that an export is available in the pinned npm
+version before importing it. Docs builds work independently of both pages.
+
+- Pair `rh-button` with a native button or link and an optional
+  `rh-button-primary` or `rh-button-secondary` modifier.
+- Pair `rh-field` and `rh-input` with a visible label. Associate validation
+  messages with `aria-describedby` and set `aria-invalid` on the input.
+- Use `rh-alert rh-alert-info` for the introduction callout. Reserve live
+  announcements for updates. Cards and badges still need semantic content.
+- Override local defaults with utilities or documented properties such as
+  `--rh-card-padding`, `--rh-alert-padding` and `--rh-button-bg`.
+
+Run `node scripts/verify-design-preview.mjs` to check the archive and npm
+pins. CI also verifies the frozen install, production build, Docker image and
+compiled CSS. For visual changes, compare the Introduction and an unaffected
+guide at 320 and 390 pixels and desktop width. Check both themes, system
+preferences, blocked storage, 200% zoom, keyboard focus and reduced motion.
