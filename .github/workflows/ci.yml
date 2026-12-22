@@ -5,12 +5,17 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   build:
     name: Typecheck, Next.js Build & Docker Verify
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: pnpm/action-setup@v4
         with:
           version: 10.32.1
@@ -18,6 +23,8 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
+      - name: Verify the local design preview snapshot
+        run: node scripts/verify-design-preview.mjs
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
       - name: Typecheck
@@ -26,3 +33,9 @@ jobs:
         run: pnpm build
       - name: Verify Docker image build
         run: docker build -t repohive-docs:ci .
+      - name: Smoke-test compiled design from the standalone image
+        run: |
+          set -euo pipefail
+          container=$(docker run --rm -d -p 127.0.0.1:3002:3000 repohive-docs:ci)
+          trap 'docker stop "$container" >/dev/null 2>&1 || true' EXIT
+          node scripts/verify-design-preview.mjs http://127.0.0.1:3002

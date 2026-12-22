@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "release": "local-preview.0",
+  "source": {
+    "repository": "repohive/docs",
+    "commit": "db7a591879137440dc524465acdd45b1d20a167c"
+  },
+  "files": {
+    "tokens.css": "236272e702e1b49e8aadcbc30b35133863394420278e8d2be2da8a9089953b08",
+    "patterns.css": "579203d048149359962a7215544641ac5c99eeebd9723e1090afb61ad46eefd8"
+  }
+}

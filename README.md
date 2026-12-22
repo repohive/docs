@@ -36,3 +36,33 @@ Dedicated, searchable documentation site for **RepoHive** built with Next.js 16 
 pnpm install
 pnpm dev
 ```
+
+## Shared design preview
+
+The first shared-design preview consumes the local MIT snapshot under
+`src/styles/repohive-design/`. Its receipt pins the baseline and verifies the
+exact bytes of both CSS files. The tokens preserve the fixed legacy colors,
+light/dark colors, panel palette and Tailwind inline aliases. The patterns
+are plain CSS in the `components` layer, with no reset or runtime download.
+Tailwind utilities and unlayered app rules can override them, and the app
+still owns its fonts, focus, reduced motion, layouts and theme preference.
+
+Only the security callout in **What is RepoHive?** on the Introduction page
+uses `rh-alert rh-alert-info`. The other patterns are available for a later
+review, not adopted elsewhere in this preview. Use `rh-button` plus an optional
+`rh-button-primary` or `rh-button-secondary` on a native button or real link;
+loading and disabled behavior remain the application's responsibility.
+Use `rh-field` with an associated label and `rh-input` on text fields, linking
+error text to the input when setting `aria-invalid`. `rh-card` and `rh-badge`
+do not add semantics; static `rh-alert` callouts do not need a live region.
+Use app-local utilities or documented properties such as
+`--rh-card-padding`, `--rh-alert-padding` and `--rh-button-bg` for overrides.
+
+Hosted CI verifies the receipt, frozen public install, production build,
+standalone Docker image and locally served CSS, without a private registry.
+Before adopting the patterns elsewhere, compare the existing and new Docs
+builds on the Introduction page and an unaffected guide at 320px, 390px and
+desktop widths. Check light, dark and system themes, first paint, 200% zoom,
+keyboard focus and reduced motion. The smoke test does not claim visual
+parity. Roll back by restoring the prior snapshot and consumer import;
+no mutable browser asset or registry tag controls the deployed CSS.

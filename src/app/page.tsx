@@ -16,5 +16,5 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  return <DocPageView page={page} />;
+  return <DocPageView page={page} sharedInfoCalloutSection="what-is-repohive" />;
 }
