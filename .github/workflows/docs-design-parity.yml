@@ -1,34 +1,43 @@
-name: Docs design preview parity
+name: Docs design parity
 
 on:
   pull_request:
-    branches: [s0]
+    branches: [main]
     paths:
       - .github/workflows/docs-design-parity.yml
       - scripts/design-parity/**
+      - scripts/verify-theme.mjs
+      - src/app/globals.css
+      - src/app/layout.tsx
+      - src/components/BrandMark.tsx
+      - src/components/ThemeToggle.tsx
+      - pnpm-lock.yaml
+      - Dockerfile
 
 permissions:
   contents: read
 
 jobs:
   parity:
-    if: ${{ github.event.pull_request.number == 1 && github.event.pull_request.head.repo.full_name == github.repository }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
-    env:
-      PARITY_EVENT_BASE_REF: ${{ github.event.pull_request.base.ref }}
-      PARITY_EVENT_BASE: ${{ github.event.pull_request.base.sha }}
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Verify the pinned product inputs
-        run: bash scripts/design-parity/run-standalone.sh --check-pins
+      - name: Build isolated production images for the PR base and merge result
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/base"
+          git archive "$BASE_SHA" | tar -x -C "$RUNNER_TEMP/base"
+          docker build -t docs-base "$RUNNER_TEMP/base"
+          docker build -t docs-pr .
       - name: Install the locked public browser harness
         env:
           PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/repohive-design-parity-browsers
@@ -36,7 +45,13 @@ jobs:
         run: |
           npm ci --ignore-scripts --no-audit --no-fund
           ./node_modules/.bin/playwright install --with-deps --no-shell chromium
-      - name: Compare the two pinned Docs images in Chromium
+      - name: Compare production builds and check theme synchronization
         env:
           PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/repohive-design-parity-browsers
-        run: bash scripts/design-parity/run-standalone.sh
+        run: |
+          set -euo pipefail
+          trap 'docker rm -f docs-base docs-pr >/dev/null 2>&1 || true' EXIT
+          docker run --name docs-base -d -p 127.0.0.1:4311:3000 docs-base
+          docker run --name docs-pr -d -p 127.0.0.1:4312:3000 docs-pr
+          node scripts/design-parity/parity.mjs http://127.0.0.1:4311 http://127.0.0.1:4312
+          node scripts/verify-theme.mjs

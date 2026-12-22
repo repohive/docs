@@ -33,13 +33,30 @@ async function verifySnapshot() {
   assert.ok(entry.startsWith(
     '@layer theme, base, components, utilities;\n' +
     '@import "tailwindcss";\n' +
-    '@import "../styles/repohive-design/tokens.css";\n' +
-    '@import "../styles/repohive-design/patterns.css";\n',
-  ), "Order layers before imports and load tokens before patterns.");
+    '@import "@repohive/ui-components/styles.css";\n' +
+    '@import "@repohive/tokens/tailwind.css";\n' +
+    '@source "../../node_modules/@repohive/ui-components/dist";\n',
+  ), "Declare layers, load the shared styles once and scan the published UI.");
   assert.equal((entry.match(/@import "tailwindcss";/gu) ?? []).length, 1);
   assert.doesNotMatch(patterns, /@(?:import|apply|theme|source|reference|tailwind)\b|url\s*\(/iu);
-  assert.doesNotMatch(manifest + lock, /@repohive\/|npm\.pkg\.github\.com/iu);
-  console.log("Design snapshot and public dependency boundary verified.");
+  assert.doesNotMatch(manifest + lock, /npm\.pkg\.github\.com/iu);
+  assert.doesNotMatch(entry, /repohive-design\//u);
+  const release = JSON.parse(await readFile(new URL(".repohive-release.json", repo), "utf8"));
+  assert.equal(release.schemaVersion, 1);
+  assert.equal(release.registry, "https://registry.npmjs.org");
+  assert.match(release.sourceCommit, /^[a-f0-9]{40}$/u);
+  const dependencies = JSON.parse(manifest).dependencies;
+  const names = ["@repohive/styles", "@repohive/tokens", "@repohive/ui-components"];
+  assert.deepEqual(Object.keys(release.versions).sort(), names);
+  assert.deepEqual(Object.keys(dependencies).filter(k => k.startsWith("@repohive/")).sort(), names);
+  for (const name of names) {
+    const version = release.versions[name];
+    assert.match(version, /^\d+\.\d+\.\d+$/u);
+    assert.equal(dependencies[name], version);
+    const resolution = lock.split("\n  '" + name + "@" + version + "':\n")[1]?.split("\n")[0];
+    assert.match(resolution, /^    resolution: \{integrity: sha512-[A-Za-z0-9+/]{86}==\}$/u);
+  }
+  console.log("Archived snapshot, published versions and public dependency boundary verified.");
 }
 
 async function request(origin, path) {
@@ -97,7 +114,7 @@ async function verifyImage(url) {
   assert.match(css, /--rh-paper\s*:\s*#f7f5f0\b/iu);
   assert.match(css, /--rh-paper\s*:\s*#121210\b/iu);
   assert.match(css, /@layer\s+components\s*\{/u);
-  assert.doesNotMatch(css, /@theme\b|@import\s+[^;]*(?:tailwindcss|repohive-design)/iu);
+  assert.doesNotMatch(css, /@theme\b|@import\s+[^;]*(?:tailwindcss|repohive-design|@repohive)/iu);
   console.log("Docs standalone image serves the scoped pilot and compiled local design CSS.");
 }
 

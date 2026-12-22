@@ -23,7 +23,7 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
-      - name: Verify the local design preview snapshot
+      - name: Verify public library pins and the archived design snapshot
         run: node scripts/verify-design-preview.mjs
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
