@@ -98,6 +98,10 @@ async function verifyImage(url) {
   for (const [name, cap] of [["Cloud Team", "9,999"], ["Cloud Enterprise", "99,999"]]) {
     const row = [...plans.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gu)].find(m => m[1].includes(name));
     assert.ok(row?.[1].includes("Up to " + cap + " active repositories"), name + " repository cap");
+    const [runs, minutes] = name === "Cloud Team" ? ["10", "3,000"] : ["50", "20,000"];
+    const cells = [...row[1].matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/gu)]
+      .map(match => match[1].replace(/<[^>]*>/gu, "").trim());
+    assert.deepEqual(cells.slice(3, 5), [runs + " concurrent runs", minutes], name + " run limits");
   }
 
   const urls = new Set();

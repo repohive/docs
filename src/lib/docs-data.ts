@@ -686,7 +686,7 @@ services/
             ["Cloud Free", "$0", "Up to 2 public repositories", "1 concurrent run", "60", "triage, fix, review"],
             ["Cloud Pro", "$29 / month", "Up to 10 repositories, private and public", "3 concurrent runs", "600", "Adds rebase, bump_deps"],
             ["Cloud Team", "$99 / month", "Up to 9,999 active repositories, private and public", "10 concurrent runs", "3,000", "All 7 bots, adds plan, build"],
-            ["Cloud Enterprise", "Custom", "Up to 99,999 active repositories, private and public", "50+ concurrent runs", "20,000+", "All 7 bots"],
+            ["Cloud Enterprise", "Custom", "Up to 99,999 active repositories, private and public", "50 concurrent runs", "20,000", "All 7 bots"],
           ],
         },
       },
