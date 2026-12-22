@@ -1,7 +1,8 @@
 @layer theme, base, components, utilities;
 @import "tailwindcss";
-@import "../styles/repohive-design/tokens.css";
-@import "../styles/repohive-design/patterns.css";
+@import "@repohive/ui-components/styles.css";
+@import "@repohive/tokens/tailwind.css";
+@source "../../node_modules/@repohive/ui-components/dist";
 
 html {
   scroll-behavior: smooth;
