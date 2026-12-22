@@ -18,7 +18,6 @@ jobs:
     env:
       PARITY_EVENT_BASE_REF: ${{ github.event.pull_request.base.ref }}
       PARITY_EVENT_BASE: ${{ github.event.pull_request.base.sha }}
-      PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/repohive-design-parity-browsers
     steps:
       - uses: actions/checkout@v4
         with:
@@ -31,9 +30,13 @@ jobs:
       - name: Verify the pinned product inputs
         run: bash scripts/design-parity/run-standalone.sh --check-pins
       - name: Install the locked public browser harness
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/repohive-design-parity-browsers
         working-directory: scripts/design-parity
         run: |
           npm ci --ignore-scripts --no-audit --no-fund
           ./node_modules/.bin/playwright install --with-deps --no-shell chromium
       - name: Compare the two pinned Docs images in Chromium
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/repohive-design-parity-browsers
         run: bash scripts/design-parity/run-standalone.sh
