@@ -64,7 +64,7 @@ export const DOC_PAGES: DocPage[] = [
         id: "two-ways-to-run",
         heading: "Two ways to run RepoHive",
         paragraphs: [
-          "RepoHive is open-core and runs the same bots and guardrails in two ways:",
+          "RepoHive is open source under the MIT license and runs the same bots and guardrails in two ways:",
         ],
         bullets: [
           "RepoHive Cloud: hosted by RepoHive. Sign in at platform.repohive.stashdev.com, install the RepoHive GitHub App, and add your own LLM key. Nothing to deploy.",
@@ -166,6 +166,8 @@ export const DOC_PAGES: DocPage[] = [
         heading: "5. Trigger your first run",
         paragraphs: [
           "Open an issue to see triage, or comment a slash command on an issue or pull request:",
+          "A slash command only runs when the whole comment is exactly the command. Leading and trailing whitespace is ignored, but extra words on the same line or on later lines stop it from matching. Only newly created comments are checked, so editing an existing comment does nothing.",
+          "The Guided Setup Wizard writes short commands such as `/fix` into `.agents/policy.json`, and those repositories also accept the `/repohive fix` form. A repository whose policy lists only `/repohive ...` commands, like the example in Policies, accepts only that form. `/repohive review` and `/repohive rebase` must be commented on a pull request.",
         ],
         code: {
           label: "Slash commands",
@@ -235,7 +237,7 @@ POSTGRES_PASSWORD=<strong-password>
 REPOHIVE_SECRET_KEY=<random-secret>
 
 DASHBOARD_URL=https://hive.example.com
-API_PUBLIC_URL=https://hive.example.com/api
+API_PUBLIC_URL=https://hive.example.com
 CORS_ORIGINS=["https://hive.example.com"]`,
         },
       },
@@ -243,12 +245,12 @@ CORS_ORIGINS=["https://hive.example.com"]`,
         id: "start-stack",
         heading: "3. Start the stack",
         paragraphs: [
-          "Copy the production Compose file next to the repositories and start the services. If you did not clone site or docs, remove those services from your copy of the Compose file. The API listens on 127.0.0.1:8000 and the console on 127.0.0.1:3101, ready for a reverse proxy.",
+          "Run Compose from inside the core/ directory. docker-compose.prod.yml builds the API and worker from core (context .) and the console from the sibling ../platform checkout, and reads core/.env, so copying it elsewhere breaks those paths. If you did not clone site or docs, remove those services from core/docker-compose.prod.yml first. The API listens on 127.0.0.1:8000 and the console on 127.0.0.1:3101, ready for a reverse proxy.",
         ],
         code: {
           label: "Start RepoHive",
           language: "bash",
-          code: `cp core/docker-compose.prod.yml /opt/repohive/docker-compose.prod.yml
+          code: `cd /opt/repohive/core
 docker compose -f docker-compose.prod.yml up -d --build
 
 # Verify API health
@@ -259,12 +261,13 @@ curl -fsS http://127.0.0.1:8000/api/v1/health`,
         id: "https",
         heading: "4. Put the console behind HTTPS",
         paragraphs: [
-          "GitHub must reach your webhook endpoint over public HTTPS. With Caddy, route your console domain to the console container, which proxies /api/* to the API:",
+          "GitHub must reach your webhook endpoint over public HTTPS. With Caddy, route your console domain to the console container, which proxies /api/* to the API, and route /webhooks/github directly to the API on 127.0.0.1:8000:",
         ],
         code: {
           label: "/etc/caddy/Caddyfile",
           language: "caddyfile",
           code: `hive.example.com {
+    reverse_proxy /webhooks/github 127.0.0.1:8000
     reverse_proxy 127.0.0.1:3101
 }`,
         },
@@ -311,7 +314,8 @@ REPOHIVE_ADMIN_EMAILS=admin@example.com`,
         code: {
           label: "Scale workers",
           language: "bash",
-          code: `docker compose -f /opt/repohive/docker-compose.prod.yml up -d --scale worker=3`,
+          code: `cd /opt/repohive/core
+docker compose -f docker-compose.prod.yml up -d --scale worker=3`,
         },
       },
     ],
@@ -334,8 +338,8 @@ REPOHIVE_ADMIN_EMAILS=admin@example.com`,
         code: {
           label: "Webhook endpoint URL",
           language: "text",
-          code: `RepoHive Cloud:  POST https://platform.repohive.stashdev.com/api/v1/webhooks/github
-Self-Hosted:    POST https://<your-console-domain>/api/v1/webhooks/github`,
+          code: `RepoHive Cloud:  POST https://platform.repohive.stashdev.com/webhooks/github
+Self-Hosted:    POST https://<your-console-domain>/webhooks/github`,
         },
       },
       {
@@ -359,7 +363,7 @@ Self-Hosted:    POST https://<your-console-domain>/api/v1/webhooks/github`,
         id: "webhook-verification",
         heading: "Webhook HMAC Verification",
         paragraphs: [
-          "Every incoming delivery on /api/v1/webhooks/github is verified with constant-time HMAC-SHA256 using X-Hub-Signature-256 and deduplicated by X-GitHub-Delivery ID before enqueuing a Temporal workflow.",
+          "Every incoming delivery on /webhooks/github is verified with constant-time HMAC-SHA256 using X-Hub-Signature-256 and deduplicated by X-GitHub-Delivery ID before enqueuing a Temporal workflow.",
         ],
       },
     ],
@@ -638,7 +642,7 @@ services/
           headers: ["Method & Path", "Auth", "Description"],
           rows: [
             ["GET /api/v1/health", "Public", "Liveness and database connectivity check"],
-            ["POST /api/v1/webhooks/github", "HMAC-SHA256", "Ingests GitHub App events and dispatches Temporal workflows"],
+            ["POST /webhooks/github", "HMAC-SHA256", "Ingests GitHub App events and dispatches Temporal workflows"],
             ["GET /api/v1/runs", "Session / Bearer", "Lists recent Hive bot runs with status and diff metadata"],
             ["GET /api/v1/runs/{id}/events", "Session / Bearer", "Server-Sent Events (SSE) live log stream for a run"],
             ["POST /api/v1/runs/{id}/rollback", "Session / Bearer", "Opens a verified revert PR or closes a bot PR in one click"],
@@ -694,7 +698,8 @@ services/
         id: "self-hosted-bypass",
         heading: "Self-Hosted Mode vs. RepoHive Cloud",
         paragraphs: [
-          "When SELF_HOSTED=true is set in repohive/core, Stripe billing is disabled and Cloud plan limits are not applied when runs start. In RepoHive Cloud (SELF_HOSTED=false), Stripe webhooks synchronize subscription tiers into the tenant entitlement ledger.",
+          "When SELF_HOSTED=true is set in repohive/core, Stripe billing is disabled and Cloud plan limits are not applied when runs start. Self-Hosted is the MIT-licensed stack, and console feature gates unlock every generally available feature, including human approval gates, so a run held for approval can always be approved or rejected. Beta features stay opt-in unless REPOHIVE_LICENSE_TIER=enterprise.",
+          "In RepoHive Cloud (SELF_HOSTED=false), Stripe Checkout starts a Pro or Team subscription and the Stripe Billing Portal manages an existing one, both from Billing in the console. Stripe webhooks synchronize subscription tiers into the tenant entitlement ledger. Approving or rejecting a held run is never blocked by plan.",
         ],
       },
       {
@@ -708,6 +713,11 @@ services/
           "Operations: ops.live_logs, ops.webhook_replay, ops.rollback_pr, ops.kill_switch, ops.approval_gates, ops.scheduled_runs, ops.slack_alerts",
           "Governance: gov.private_repos, gov.byok, gov.audit_log, gov.audit_export, gov.custom_sandbox_driver, gov.rbac_roles, gov.sso_saml",
         ],
+        callout: {
+          tone: "info",
+          title: "Roadmap",
+          body: "gov.rbac_roles, gov.sso_saml, ops.slack_alerts, and ops.scheduled_runs are catalog entries reserved for future work. They are not shipped features of any plan today.",
+        },
       },
     ],
   },
