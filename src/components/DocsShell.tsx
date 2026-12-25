@@ -8,6 +8,7 @@ import { ThemeToggle } from "./ThemeToggle";
 import { BrandMark } from "./BrandMark";
 import { DOC_PAGES, type DocPage } from "@/lib/docs-data";
 import { PLATFORM_URL, SITE_URL } from "@/lib/urls";
+import { Button } from "@repohive/ui-components";
 
 const GROUPS: DocPage["group"][] = [
   "Getting Started",
@@ -126,16 +127,16 @@ export function DocsShell({ children }: { children: React.ReactNode }) {
       <header className="sticky top-0 z-40 border-b border-line bg-paper/95 backdrop-blur-sm">
         <div className="max-w-[1380px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-            <button
+            <Button
               type="button"
-              className="lg:hidden p-2 rounded-md border border-line text-ink"
+              className="lg:hidden"
               aria-label="Toggle documentation menu"
               aria-expanded={mobileOpen}
               aria-controls="docs-mobile-nav"
               onClick={() => setMobileOpen((v) => !v)}
-            >
+>
               {mobileOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
-            </button>
+            </Button>
             <Link href="/" className="flex items-center gap-2.5">
               <BrandMark className="w-7 h-7" />
               <span className="font-semibold tracking-tight text-[15px]">RepoHive</span>
@@ -145,12 +146,12 @@ export function DocsShell({ children }: { children: React.ReactNode }) {
             </Link>
           </div>
 
-          <button
+          <Button
+            className="ml-auto shrink-0 sm:ml-0 sm:shrink sm:flex-1 sm:min-w-0 sm:max-w-md sm:justify-between"
             type="button"
             onClick={() => setSearchOpen(true)}
             aria-label="Search documentation"
             aria-keyshortcuts="Meta+K Control+K"
-            className="ml-auto sm:ml-0 shrink-0 sm:shrink sm:flex-1 sm:min-w-0 sm:max-w-md inline-flex items-center justify-center sm:justify-between gap-2 p-2 sm:px-3 sm:py-1.5 rounded-md border border-line-strong bg-surface text-sm text-muted hover:border-contrast transition-colors cursor-pointer"
           >
             <span className="inline-flex items-center gap-2 min-w-0">
               <Search className="w-4 h-4 shrink-0" />
@@ -159,7 +160,7 @@ export function DocsShell({ children }: { children: React.ReactNode }) {
             <kbd className="hidden sm:inline-block font-mono text-[11px] px-1.5 py-0.5 rounded bg-stone text-muted border border-line">
               ⌘K
             </kbd>
-          </button>
+          </Button>
 
           <ThemeToggle />
 
@@ -181,7 +182,7 @@ export function DocsShell({ children }: { children: React.ReactNode }) {
             </a>
             <a
               href={PLATFORM_URL + "/dashboard"}
-              className="px-3.5 py-1.5 rounded-md bg-contrast text-contrast-fg font-medium hover:bg-accent transition-colors"
+              className="rh-button rh-button-primary rh-button-sm"
             >
               Open Cloud Console
             </a>
@@ -226,13 +227,15 @@ export function DocsShell({ children }: { children: React.ReactNode }) {
                 placeholder="Search bots, self-hosting, .agents/policy.json, API..."
                 className="flex-1 min-w-0 bg-transparent text-sm text-ink outline-none"
               />
-              <button
+              <Button
+                variant="secondary"
+                size="sm"
+                className="font-mono"
                 type="button"
                 onClick={() => setSearchOpen(false)}
-                className="text-xs font-mono px-1.5 py-0.5 rounded bg-stone text-muted"
               >
                 ESC
-              </button>
+              </Button>
             </div>
 
             <div className="max-h-96 overflow-y-auto divide-y divide-line">
@@ -242,7 +245,9 @@ export function DocsShell({ children }: { children: React.ReactNode }) {
                 </div>
               ) : (
                 searchResults.map((hit, idx) => (
-                  <button
+                  <Button
+                    variant="ghost"
+                    className="w-full text-left rh-justify-start"
                     key={hit.href + "-" + idx}
                     type="button"
                     onClick={() => {
@@ -250,7 +255,6 @@ export function DocsShell({ children }: { children: React.ReactNode }) {
                       setQuery("");
                       router.push(hit.href);
                     }}
-                    className="w-full text-left px-4 py-3 hover:bg-stone transition-colors cursor-pointer"
                   >
                     <div className="rh-display-flex-row rh-items-center rh-justify-between rh-gap-8">
                       <span className="min-w-0 text-sm font-medium text-ink break-words">{hit.title}</span>
@@ -259,7 +263,7 @@ export function DocsShell({ children }: { children: React.ReactNode }) {
                       </span>
                     </div>
                     <p className="text-xs text-muted line-clamp-1 mt-0.5">{hit.subtitle}</p>
-                  </button>
+                  </Button>
                 ))
               )}
             </div>
