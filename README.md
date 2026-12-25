@@ -25,7 +25,7 @@
 Dedicated, searchable documentation site for **RepoHive** built with Next.js 16 (App Router, React 19, TypeScript, Tailwind CSS).
 
 ## Features
-- 9 comprehensive guides covering Quickstart, Architecture, The 7-Bot Hive, GitHub App Setup, `.agents/` Policies, Self-Hosting, API Reference, Controls & Rollbacks, and Billing & Entitlements.
+- 11 guides covering the introduction, choosing Cloud or Self-Hosted, the Cloud quickstart, Self-Hosting, GitHub App Setup, The 7-Bot Hive, `.agents/` Policies, Controls & Rollbacks, Architecture, API Reference, and Plans & Entitlements.
 - Instant `⌘K` / `Ctrl+K` client-side search across all pages and sections.
 - Sidebar navigation, right-hand table of contents, copyable code blocks, and prev/next pagination.
 - Full SEO with per-page metadata, canonical URLs, `sitemap.xml`, and `robots.txt`.
@@ -68,3 +68,51 @@ pins. CI also verifies the frozen install, production build, Docker image and
 compiled CSS. For visual changes, compare the Introduction and an unaffected
 guide at 320 and 390 pixels and desktop width. Check both themes, system
 preferences, blocked storage, 200% zoom, keyboard focus and reduced motion.
+
+
+## Guides
+
+| Guide | Path |
+| --- | --- |
+| Introduction | [`/`](https://docs.repohive.stashdev.com/) |
+| Choose Cloud or Self-Hosted | [`/choose`](https://docs.repohive.stashdev.com/choose) |
+| RepoHive Cloud Quickstart | [`/cloud`](https://docs.repohive.stashdev.com/cloud) |
+| Self-Hosting Guide | [`/self-hosting`](https://docs.repohive.stashdev.com/self-hosting) |
+| GitHub App Setup | [`/github-app`](https://docs.repohive.stashdev.com/github-app) |
+| The 7-Bot Hive & Trusted Write Gate | [`/agents`](https://docs.repohive.stashdev.com/agents) |
+| `.agents/` Policy & Environment Configuration | [`/policies`](https://docs.repohive.stashdev.com/policies) |
+| Kill Switch, Approvals & 1-Click Rollbacks | [`/controls-and-rollbacks`](https://docs.repohive.stashdev.com/controls-and-rollbacks) |
+| Architecture | [`/architecture`](https://docs.repohive.stashdev.com/architecture) |
+| API Reference | [`/api-reference`](https://docs.repohive.stashdev.com/api-reference) |
+| Plans & Entitlements | [`/billing-and-entitlements`](https://docs.repohive.stashdev.com/billing-and-entitlements) |
+
+Guide content lives in `src/lib/docs-data.ts`. When plan limits, commands, or routes change in [`repohive/core`](https://github.com/repohive/core), update that file to match.
+
+## Prerequisites
+
+Node.js 22 and pnpm 10.32.1 (pinned in `packageManager`).
+
+## Checks and production build
+
+```bash
+pnpm install --frozen-lockfile
+node scripts/verify-design-preview.mjs
+pnpm exec tsc --noEmit
+pnpm build
+pnpm start            # serves the production build on port 3002
+docker build -t repohive-docs .
+```
+
+## Environment variables
+
+- `NEXT_PUBLIC_DOCS_URL` (default: `https://docs.repohive.stashdev.com`)
+- `NEXT_PUBLIC_SITE_URL` (default: `https://repohive.stashdev.com`)
+- `NEXT_PUBLIC_PLATFORM_URL` (default: `https://platform.repohive.stashdev.com`)
+
+## Related repositories
+
+[`repohive/core`](https://github.com/repohive/core) · [`repohive/platform`](https://github.com/repohive/platform) · [`repohive/site`](https://github.com/repohive/site) · [organization profile](https://github.com/repohive)
+
+## License
+
+[MIT](LICENSE) © 2026 RepoHive
