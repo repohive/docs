@@ -252,7 +252,7 @@ export function DocsShell({ children }: { children: React.ReactNode }) {
                     }}
                     className="w-full text-left px-4 py-3 hover:bg-stone transition-colors cursor-pointer"
                   >
-                    <div className="flex items-center justify-between gap-2">
+                    <div className="rh-display-flex-row rh-items-center rh-justify-between rh-gap-8">
                       <span className="min-w-0 text-sm font-medium text-ink break-words">{hit.title}</span>
                       <span className="shrink-0 font-mono text-[10px] uppercase text-accent">
                         {hit.group}
