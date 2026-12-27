@@ -7,7 +7,7 @@ import { Menu, Search, X, ArrowUpRight } from "lucide-react";
 import { ThemeToggle } from "./ThemeToggle";
 import { BrandMark } from "./BrandMark";
 import { DOC_PAGES, type DocPage } from "@/lib/docs-data";
-import { PLATFORM_URL, SITE_URL } from "@/lib/urls";
+import { PLATFORM_URL, SITE_HOME_URL } from "@/lib/urls";
 import { Button } from "@repohive/ui-components";
 
 const GROUPS: DocPage["group"][] = [
@@ -166,7 +166,7 @@ export function DocsShell({ children }: { children: React.ReactNode }) {
 
           <div className="hidden md:flex items-center gap-4 text-sm">
             <a
-              href={SITE_URL}
+              href={SITE_HOME_URL}
               className="text-muted hover:text-ink transition-colors"
             >
               Website
