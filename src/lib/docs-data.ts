@@ -242,6 +242,29 @@ CORS_ORIGINS=["https://hive.example.com"]`,
         },
       },
       {
+        id: "smtp-password-reset",
+        heading: "Password reset email (SMTP)",
+        paragraphs: [
+          "Users can reset a forgotten password from /forgot-password on the console. Core emails a reset link to {DASHBOARD_URL}/reset-password?token=... that expires after 30 minutes, and a successful reset revokes the account's existing sessions. Outbound email is only sent when SMTP_HOST is set; otherwise the reset request still succeeds, but no reset email is delivered.",
+          "Any SMTP provider works. With Resend, for example:",
+        ],
+        code: {
+          label: "core/.env (SMTP for password reset)",
+          language: "bash",
+          code: `SMTP_HOST=smtp.resend.com
+SMTP_PORT=587
+SMTP_USERNAME=resend
+SMTP_PASSWORD=<smtp-api-key>
+SMTP_FROM=RepoHive <no-reply@hive.example.com>
+SMTP_USE_TLS=true`,
+        },
+        bullets: [
+          "SMTP_USE_TLS=true (the default) upgrades the connection with STARTTLS.",
+          "Use a sender address on a domain verified with your SMTP provider.",
+          "Recreate the API container after changing these values.",
+        ],
+      },
+      {
         id: "start-stack",
         heading: "3. Start the stack",
         paragraphs: [
@@ -562,6 +585,19 @@ Self-Hosted:    POST https://<your-console-domain>/webhooks/github`,
           "Open /dashboard/rollbacks to inspect every write RepoHive has made across your repositories. Clicking Rollback executes the matching strategy: close_pr_delete_branch closes an unmerged bot PR and deletes its branch, revert_merged_pr opens an automated git revert PR for a merged commit (failing cleanly on post-merge conflicts without altering the receipt), and restore_policy restores the prior .agents/policy.json snapshot—all logged to the workspace audit trail.",
         ],
       },
+      {
+        id: "team-and-operations",
+        heading: "Team Members, Alerts & Schedules",
+        paragraphs: [
+          "Workspace owners manage members under /dashboard/team: create copyable /invite/<token> invite links with the owner, maintainer, or viewer role, revoke pending invites, change roles, and remove members. The last owner cannot be removed or demoted. Team RBAC is available on Team and higher plans, and on Self-Hosted.",
+        ],
+        bullets: [
+          "/dashboard/alerts: add Slack or Discord incoming webhooks, choose which events send alerts (run failures, approval waits, rollbacks, kill-switch toggles), and send a test alert.",
+          "/dashboard/schedules: create 5-field cron schedules with an IANA timezone for recurring bot runs, enable or disable them, and trigger a run immediately with Run Now.",
+          "/dashboard/settings → Custom Runner: override the server-wide sandbox driver for this workspace with Docker, AWS ECS, or E2B, and validate the configuration.",
+          "/dashboard/settings → SSO & SCIM: configure a SAML 2.0 identity provider, copy the SP metadata, and mint or revoke SCIM v2 bearer tokens. Members can then use Sign in with SSO on /login.",
+        ],
+      },
     ],
   },
   {
@@ -657,9 +693,9 @@ services/
             ["GET /api/v1/entitlements", "Session / Bearer", "Returns resolved plan and 20 typed feature gates"],
             ["GET/POST /api/v1/alerts/channels", "Session / Bearer", "Manages encrypted Slack Block Kit and Discord Embed incident alert webhooks (Pro+)"],
             ["POST /api/v1/alerts/channels/{id}/test", "Session / Bearer", "Sends a live test incident alert to a configured Slack or Discord channel"],
-            ["GET/POST /api/v1/schedules", "Session / Bearer", "Creates and lists 5-field cron maintenance schedules with IANA timezones (Team/Enterprise)"],
+            ["GET/POST /api/v1/schedules", "Session / Bearer", "Creates and lists 5-field cron maintenance schedules with IANA timezones (beta; Enterprise, or Team with beta opt-in)"],
             ["POST /api/v1/schedules/{id}/trigger", "Session / Bearer", "Manually queues a scheduled maintenance run immediately"],
-            ["GET/PUT /api/v1/settings/sandbox-runner", "Session / Bearer", "Configures per-tenant Docker, AWS ECS Fargate, or E2B MicroVM sandbox runners (Team/Enterprise)"],
+            ["GET/PUT /api/v1/settings/sandbox-runner", "Session / Bearer", "Configures per-tenant Docker, AWS ECS Fargate, or E2B MicroVM sandbox runners (beta; Enterprise, or Team with beta opt-in)"],
             ["POST /api/v1/settings/sandbox-runner/test", "Session / Bearer", "Validates custom sandbox runner configuration and records validation status"],
             ["GET/PUT /api/v1/sso/config", "Session (Owner)", "Configures SAML 2.0 Identity Provider metadata, X.509 cert, and verified domains (Enterprise)"],
             ["GET /api/v1/sso/metadata/{tenant_slug}", "Public", "Returns SAML 2.0 Service Provider EntityDescriptor XML metadata"],
@@ -746,8 +782,8 @@ services/
         ],
         bullets: [
           "Slack & Discord Incident Alerts (ops.slack_alerts, Pro+): Configure encrypted incoming webhooks under Dashboard → Alerts to receive Slack Block Kit or Discord Embed notifications on run failures, approval gates, rollbacks, and kill-switch toggles, with 1-click test delivery.",
-          "Scheduled Maintenance Runs (ops.scheduled_runs, Team/Enterprise): Define 5-field cron schedules with IANA timezones under Dashboard → Schedules for recurring bump_deps, rebase, triage, review, or fix runs, plus manual Run Now triggers.",
-          "Per-Tenant Custom Sandbox Runners (gov.custom_sandbox_driver, Team/Enterprise): Override the global sandbox driver per workspace under Settings → Custom Runner with dedicated Docker, AWS ECS Fargate, or E2B Firecracker MicroVM configurations and encrypted API secrets.",
+          "Scheduled Maintenance Runs (ops.scheduled_runs, beta; Enterprise by default, Team via beta opt-in): Define 5-field cron schedules with IANA timezones under Dashboard → Schedules for recurring bump_deps, rebase, triage, review, or fix runs, plus manual Run Now triggers.",
+          "Per-Tenant Custom Sandbox Runners (gov.custom_sandbox_driver, beta; Enterprise by default, Team via beta opt-in): Override the global sandbox driver per workspace under Settings → Custom Runner with dedicated Docker, AWS ECS Fargate, or E2B Firecracker MicroVM configurations and encrypted API secrets.",
           "SAML 2.0 SSO & SCIM v2 Provisioning (gov.sso_saml, Enterprise): Configure Okta, Entra ID, or any SAML 2.0 IdP under Settings → SSO & SCIM with SP Metadata XML, signed Assertion Consumer Service (ACS) verification, Sign in with SSO on /login, and bearer-authenticated /api/v1/scim/v2/Users directory sync.",
         ],
       },
