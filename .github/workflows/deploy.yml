@@ -5,6 +5,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   deploy:
     name: Deploy docs via OCI Run Command
@@ -24,7 +27,7 @@ jobs:
 
       - name: Install OCI CLI
         if: steps.check.outputs.configured == 'true'
-        run: python3 -m pip install --quiet oci-cli
+        run: python3 -m pip install --quiet oci-cli==3.50.3
 
       - name: Configure OCI credentials
         if: steps.check.outputs.configured == 'true'
